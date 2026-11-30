@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 16</title>
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBCQRcoqd0HLZL4McY66ij2M6WF8R7M0gw",
+            authDomain: "studentdatabase-9936a.firebaseapp.com",
+            projectId: "studentdatabase-9936a",
+            storageBucket: "studentdatabase-9936a.firebasestorage.app",
+            messagingSenderId: "445307914869",
+            appId: "1:445307914869:web:2244c8c4d7dd098259463c"
+        };
+
+        // Connect to Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // Connect to Firestore
+        const db = firebase.firestore();
+        auth.onAuthStateChanged(async function (user) {
+
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection("students")
+                    .doc(user.uid)
+                    .get();
+
+                if (snapshot.exists) {
+                    
+                    document.getElementById("studentName")
+                        .textContent = snapshot.data().name;
+
+                    document.getElementById("studentGrade")
+                        .textContent = snapshot.data().Grade;
+                } else {
+                    console.log("Student record not found.");
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+
+</html>

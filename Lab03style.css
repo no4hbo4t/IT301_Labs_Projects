@@ -124,6 +124,16 @@ section> ul > li:nth-child(16) {
     color: rgb(22, 3, 69);
     font-size: 17px;
 }
+section> ul > li:nth-child(17) {
+    font-weight: bold;
+    color: rgb(22, 3, 69);
+    font-size: 17px;
+}
+section> ul > li:nth-child(18) {
+    font-weight: bold;
+    color: rgb(22, 3, 69);
+    font-size: 17px;
+}
 footer{
     text-align: center;
     color: black;
