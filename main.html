@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InternTrack: Internship Application Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand"><span class="brand-name">InternTrack</span></a>
+      <div class="account-actions"><span id="signed-in-email"></span><button class="button button-secondary"
+          id="logout-button" type="button" hidden>Log out</button></div>
+    </div>
+  </header>
+  <main class="container" id="top" hidden>
+    <section class="overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total applications</span>
+          <span class="stat-number" id="total-applications">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Under review</span>
+          <span class="stat-number" id="under-review-count">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Rejected</span>
+          <span class="stat-number" id="rejected-count">0</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-layout">
+      <section class="panel form-panel">
+        <div class="panel-heading">
+
+          <h2 id="form-heading">Add an application</h2>
+        </div>
+        <form id="application-form">
+          <input type="hidden" id="record-id" name="recordId">
+          <div class="form-field">
+            <label for="company-name">Company name <span class="required-mark">*</span></label>
+            <input id="company-name" name="companyName" type="text" required>
+          </div>
+          <div class="form-field">
+            <label for="job-title">Job title <span class="required-mark">*</span></label>
+            <input id="job-title" name="jobTitle" type="text" required>
+          </div>
+          <div class="form-field">
+            <label for="job-location">Location <span class="required-mark">*</span></label>
+            <input id="job-location" name="location" type="text" required>
+          </div>
+          <div class="field-row">
+            <div class="form-field">
+              <label for="date-applied">Date applied <span class="required-mark">*</span></label>
+              <input id="date-applied" name="dateApplied" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="application-status">Status <span class="required-mark">*</span></label>
+              <select id="application-status" name="status" required>
+                <option value="" selected disabled>Choose status</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-field">
+            <label for="interview-date">Interview date <span class="optional-label">Optional</span></label>
+            <input id="interview-date" name="interviewDate" type="date">
+          </div>
+          <div class="form-field">
+            <label for="job-url">Job posting URL <span class="optional-label">Optional</span></label>
+            <input id="job-url" name="jobUrl" type="url">
+          </div>
+          <div class="form-field">
+            <label for="application-notes">Notes <span class="optional-label">Optional</span></label>
+            <textarea id="application-notes" name="notes" rows="3"></textarea>
+          </div>
+          <p id="form-feedback" class="form-feedback" role="status" hidden></p>
+          <div class="form-actions">
+            <button class="button button-primary" id="save-application" type="submit">Save application</button>
+            <button class="button button-secondary" id="clear-form" type="button">Clear</button>
+            <button class="button button-secondary" id="cancel-edit" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+
+      </section>
+      <section class="panel applications-panel">
+        <div class="panel-heading applications-heading">
+          <div>
+            <h2 id="applications-heading">My applications</h2>
+          </div>
+
+          <span class="result-count" id="results-count">0 applications</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="form-field">
+            <label for="search-applications">Search applications</label>
+            <input type="text" id="search-applications" placeholder="Search company or job">
+          </div>
+          <div class="form-field status-filter-field">
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter" name="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+        </div>
+        <div id="applications-list" class="applications-list">
+          <div class="empty-state" id="empty-state">
+            <h3>No applications yet</h3>
+            <p>Once your applications are saved, they'll show up here so you can keep track of them.</p>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer" id="page-footer" hidden>
+    <div class="container footer-inner">
+      <span>InternTrack: Internship Application Tracker</span>
+      <span>Good Luck!</span>
+    </div>
+
+
+  </footer>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Connecting to the Firebas 
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTXXajBaNz2v3J0qdGPesvGI0g80cxBcI",
+      authDomain: "interntrack-4d369.firebaseapp.com",
+      projectId: "interntrack-4d369",
+      appId: "1:543658184968:web:cfb10d104dff470a8ddcbd"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    // The PAge elements and application data.
+    const form = document.getElementById("application-form");
+    const list = document.getElementById("applications-list");
+    const message = document.getElementById("form-feedback");
+    let applications = [];
+    let records;
+    function showMessage(text) {
+      message.hidden = false;
+      message.textContent = text;
+    }
+    function clearForm() {
+      form.reset();
+      document.getElementById("record-id").value = "";
+      document.getElementById("form-heading").textContent = "Add an application";
+      document.getElementById("save-application").textContent = "Save application";
+      document.getElementById("cancel-edit").hidden = true;
+      message.hidden = true;
+    }
+    // Find the signed-in student's applications
+    auth.onAuthStateChanged(function (user) {
+      if (user === null) {
+        window.location.href = "login.html";
+      } else {
+        records = db.collection("users").doc(user.uid).collection("applications");
+        document.getElementById("signed-in-email").textContent = user.email;
+        document.getElementById("logout-button").hidden = false;
+        document.getElementById("top").hidden = false;
+        document.getElementById("page-footer").hidden = false;
+        applications = [];
+        showApplications();
+        loadApplications();
+      }
+    });
+    // Get applications from the Firestore
+    async function loadApplications() {
+      try {
+        const result = await records.get();
+        applications = [];
+        result.forEach(function (doc) {
+          const app = doc.data();
+          app.id = doc.id;
+          applications.push(app);
+        });
+        showApplications();
+      } catch (error) {
+        showMessage("Could not load applications.");
+      }
+    }
+    // Display applications and counts
+    function showApplications() {
+      list.textContent = "";
+      const filter = document.getElementById("status-filter").value;
+      const search = document.getElementById("search-applications").value;
+      let shown = 0;
+      let underReview = 0;
+      let rejected = 0;
+      for (let i = 0; i < applications.length; i++) {
+        const app = applications[i];
+        if (app.status === "Under Review") {
+          underReview++;
+        }
+        if (app.status === "Rejected") {
+          rejected++;
+        }
+        const company = app.companyName.toLowerCase();
+        const job = app.jobTitle.toLowerCase();
+        if ((search === "" || app.companyName === search || app.jobTitle === search) &&
+          (filter === "all" || app.status === filter)) {
+          shown++;
+          const card = document.createElement("div");
+          card.className = "application-card";
+
+          const title = document.createElement("h3");
+          title.textContent = app.jobTitle + " - " + app.companyName;
+          card.appendChild(title);
+
+          const details = document.createElement("p");
+          details.textContent = "Location: " + app.location + " | Applied: " + app.dateApplied + " | Status: " + app.status;
+          card.appendChild(details);
+
+          const extra = document.createElement("p");
+          extra.textContent = "Interview: " + app.interviewDate + " | Job URL: " + app.jobUrl + " | Notes: " + app.notes;
+          card.appendChild(extra);
+
+          const buttons = document.createElement("div");
+          buttons.className = "card-actions";
+
+          const edit = document.createElement("button");
+          edit.textContent = "Edit";
+          edit.className = "button button-small button-secondary";
+
+          edit.addEventListener("click", function () {
+            editApplication(app);
+          });
+          buttons.appendChild(edit);
+
+          const remove = document.createElement("button");
+          remove.textContent = "Delete";
+          remove.className = "button button-small button-danger";
+
+          remove.addEventListener("click", function () {
+            deleteApplication(app.id);
+          });
+          buttons.appendChild(remove);
+          card.appendChild(buttons);
+          list.appendChild(card);
+        }
+      }
+      document.getElementById("results-count").textContent = shown + " applications";
+
+      document.getElementById("total-applications").textContent = applications.length;
+      document.getElementById("under-review-count").textContent = underReview;
+      document.getElementById("rejected-count").textContent = rejected;
+      if (shown === 0) {
+        list.textContent = "No applications found.";
+      }
+    }
+    // Add a new application or update one
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const app = {
+        companyName: document.getElementById("company-name").value.trim(),
+        jobTitle: document.getElementById("job-title").value.trim(),
+        location: document.getElementById("job-location").value.trim(),
+        dateApplied: document.getElementById("date-applied").value,
+        status: document.getElementById("application-status").value,
+        interviewDate: document.getElementById("interview-date").value,
+        jobUrl: document.getElementById("job-url").value,
+        notes: document.getElementById("application-notes").value
+      };
+
+      if (app.companyName === "" || app.jobTitle === "" || app.location === "" ||
+        app.dateApplied === "" || app.status === "") {
+        showMessage("Please fill in all required fields.");
+        return;
+      }
+      try {
+        const id = document.getElementById("record-id").value;
+        if (id === "") {
+          await records.add(app);
+        } else {
+          await records.doc(id).update(app);
+        }
+        clearForm();
+        await loadApplications();
+        showMessage("Application saved.");
+      } catch (error) {
+        showMessage("Could not save application.");
+      }
+    });
+    // Put an application back in the form to edit it
+    function editApplication(app) {
+      document.getElementById("record-id").value = app.id;
+      document.getElementById("company-name").value = app.companyName;
+      document.getElementById("job-title").value = app.jobTitle;
+      document.getElementById("job-location").value = app.location;
+      document.getElementById("date-applied").value = app.dateApplied;
+      document.getElementById("application-status").value = app.status;
+      document.getElementById("interview-date").value = app.interviewDate;
+      document.getElementById("job-url").value = app.jobUrl;
+      document.getElementById("application-notes").value = app.notes;
+      document.getElementById("form-heading").textContent = "Edit application";
+      document.getElementById("save-application").textContent = "Update application";
+      document.getElementById("cancel-edit").hidden = false;
+      message.hidden = true;
+    }
+    // Delete the specific application
+    async function deleteApplication(id) {
+      if (confirm("Delete this application?")) {
+        try {
+          await records.doc(id).delete();
+          clearForm();
+          await loadApplications();
+          showMessage("Application deleted.");
+        } catch (error) {
+          showMessage("Could not delete application.");
+        }
+      }
+    }
+    document.getElementById("status-filter").addEventListener("change", showApplications);
+    document.getElementById("search-applications").addEventListener("input", showApplications);
+    document.getElementById("clear-form").addEventListener("click", clearForm);
+    document.getElementById("cancel-edit").addEventListener("click", clearForm);
+    document.getElementById("logout-button").addEventListener("click", function () {
+      auth.signOut();
+    });
+  </script>
+</body>
+
+</html>

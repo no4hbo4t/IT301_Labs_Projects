@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in - InternTrack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand">
+        <span class="brand-name">InternTrack</span>
+      </a>
+      <span class="header-caption">Internship Application Tracker</span>
+    </div>
+
+  </header>
+  <main class="login-container">
+    <section class="panel">
+      <h1>Log in to InternTrack</h1>
+      <form id="login-form">
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" required>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+
+        <p id="login-message" class="form-feedback" role="status" hidden></p>
+        <button type="submit" class="button button-primary">Log in</button>
+      </form>
+
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    // Connecting to the Firebase 
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTXXajBaNz2v3J0qdGPesvGI0g80cxBcI",
+      authDomain: "interntrack-4d369.firebaseapp.com",
+      projectId: "interntrack-4d369",
+      appId: "1:543658184968:web:cfb10d104dff470a8ddcbd"
+    };
+
+    let auth = null;
+    if (firebaseConfig.apiKey !== "" && firebaseConfig.projectId !== "") {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+    }
+  </script>
+  <script>
+    // Log in to the Firebase
+    const loginForm = document.getElementById("login-form");
+    const loginMessage = document.getElementById("login-message");
+
+    if (auth === null) {
+      loginMessage.hidden = false;
+      loginMessage.textContent = "Enter your Firebase configuration in the script section of login.html first.";
+    } else {
+      auth.onAuthStateChanged(function (user) {
+        if (user !== null) {
+          window.location.href = "main.html";
+        }
+      });
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (auth === null) {
+        loginMessage.hidden = false;
+        loginMessage.textContent = "Firebase has not been configured yet.";
+        return;
+      }
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (email === "" || password === "") {
+        loginMessage.hidden = false;
+        loginMessage.textContent = "Enter your email and password.";
+        return;
+      }
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        window.location.href = "main.html";
+      } catch (error) {
+        loginMessage.hidden = false;
+        loginMessage.textContent = "Wrong Credentials.";
+        console.log(error);
+      }
+    });
+
+  </script>
+</body>
+</html>
